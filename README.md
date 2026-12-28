@@ -118,6 +118,8 @@ PointLight light = renderer.AddPointLight(
     Color.OrangeRed);
 ```
 
+Versions up to 5.0.2 put point lights in the wrong place in two cases: on OpenGL they were upside down on sprites drawn straight to the window, and in letterboxed games they were off by the size of the black bars. To get the fixes, update the package **and** copy the new `AnimationBuddyShader.fx` into your game. With only one of them, lights behave as before. If your game flips or shifts its lights to make up for this, remove that when you update.
+
 ### Clearing Lights
 
 ```csharp

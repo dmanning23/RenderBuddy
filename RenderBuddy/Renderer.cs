@@ -346,6 +346,13 @@ namespace RenderBuddy
             _effectsParams["PointLights"].SetValue(_pointLights);
             _effectsParams["PointLightColors"].SetValue(_pointLightColors);
             _effectsParams["PointLightBrightness"].SetValue(_pointLightBrightness);
+
+            //Tell the shader where the viewport is, so point lights line up with the sprites.
+            //In the window, OpenGL counts pixels from the bottom, so it needs the height to flip them.
+            //Older copies of the shader don't have these parameters, and DirectX builds don't have FlipHeight.
+            var isWindow = Graphics.RenderTargetCount == 0;
+            _effectsParams["FlipHeight"]?.SetValue(isWindow ? (float)Graphics.PresentationParameters.BackBufferHeight : 0f);
+            _effectsParams["ViewportOrigin"]?.SetValue(new Vector2(Graphics.Viewport.X, Graphics.Viewport.Y));
         }
 
         public TextureInfo LoadImage(Filename textureFile, Filename normalMapFile = null, Filename colorMaskFile = null)

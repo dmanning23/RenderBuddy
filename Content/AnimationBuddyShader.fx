@@ -32,6 +32,12 @@ float3 PointLightColors[POINTLIGHTS];
 float PointLightBrightness[POINTLIGHTS];
 int NumberOfPointLights = 0;
 
+// OpenGL only: the height of the window when drawing straight to it, or 0 when drawing to a render target.
+float FlipHeight = 0.0;
+
+// The top left corner of the viewport, which moves when a game is letterboxed.
+float2 ViewportOrigin = 0.0;
+
 sampler TextureSampler : register(s0);
 sampler NormalSampler : register(s1)
 {
@@ -95,12 +101,23 @@ float4 PixelShaderFunction(float4 position : SV_Position, float4 color : COLOR0,
 			lightColor += (lightAmount * (DirectionLightColors[directionLightIndex].xyz * DirectionLightColors[directionLightIndex].w));
 		}
 
+		//Point lights are measured from the top left of the viewport, so measure this pixel from there too
+		float2 pixel = position.xy;
+#if OPENGL
+		//In the window, OpenGL counts pixels from the bottom
+		if (FlipHeight > 0.0)
+		{
+			pixel.y = FlipHeight - pixel.y;
+		}
+#endif
+		pixel -= ViewportOrigin;
+
 		//Loop through all the point lights
 		[unroll(POINTLIGHTS)]
 		for (int pointLightIndex = 0; pointLightIndex < NumberOfPointLights; pointLightIndex++)
 		{
 			//Get the vector from the point light to the pixel position
-			float3 rotatedLight = { PointLights[pointLightIndex].x - position.x, -1 * (position.y - PointLights[pointLightIndex].y), PointLights[pointLightIndex].z };
+			float3 rotatedLight = { PointLights[pointLightIndex].x - pixel.x, -1 * (pixel.y - PointLights[pointLightIndex].y), PointLights[pointLightIndex].z };
 			rotatedLight = normalize(rotatedLight);
 
 			//compute the rotated light direction
@@ -113,7 +130,7 @@ float4 PixelShaderFunction(float4 position : SV_Position, float4 color : COLOR0,
 			rotatedLight.y = py;
 			
 			//Get the light attenuation
-			float2 lengthVect = { PointLights[pointLightIndex].x - position.x, PointLights[pointLightIndex].y - position.y };
+			float2 lengthVect = { PointLights[pointLightIndex].x - pixel.x, PointLights[pointLightIndex].y - pixel.y };
 			float attenuation = 1 / pow(((length(lengthVect) / PointLightBrightness[pointLightIndex]) + 1), 2);
 
 			//Compute lighting.
