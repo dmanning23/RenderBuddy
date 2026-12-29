@@ -9,7 +9,7 @@ from PIL import Image
 from scipy import ndimage as nd
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
-VOLUME, REGION = 0.5, 0.45   # whole-part roundness, per-colour bulge
+VOLUME, REGION = 0.5, 0.3   # whole-part roundness, per-colour bulge
 
 def dome(mask):
     """Solve lap(u)=-4, u=0 outside. sqrt(u) is a hemisphere for a disc. Returns slopes x, y(down)."""
