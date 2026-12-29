@@ -119,3 +119,23 @@ UpgradeLog*.XML
 
 .superpowers/
 docs/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python tool caches and coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
